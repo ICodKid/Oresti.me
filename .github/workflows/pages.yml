@@ -1,34 +1,30 @@
-name: Deploy Astro to GitHub Pages
+name: Deploy Field Notes to GitHub Pages
 on:
   push:
     branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
   pages: write
   id-token: write
-
 concurrency:
-  group: "pages"
+  group: pages
   cancel-in-progress: true
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4 # ← no version here
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+      - uses: actions/configure-pages@v5
+      - name: Install Markdown build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc python3-yaml
+      - name: Build static site
+        run: /usr/bin/python3 build.py
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: ./dist
-
+          path: dist
   deploy:
     needs: build
     runs-on: ubuntu-latest
